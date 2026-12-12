@@ -4,6 +4,26 @@
 Reads entry.txt next to this script, checks it is a single line of at
 most 199 characters, writes it to $MAKEFUN_OUTPUT_DIR/entry.txt
 (default /output/entry.txt), and prints it to stdout.
+
+Why the script is shaped this way:
+
+* The review text lives in entry.txt, not in a string literal here, so
+  the exact submitted wording can be diffed and hashed on its own
+  without touching code, and a wording tweak never risks a syntax
+  error in the runner.
+* The source path is resolved relative to this file rather than the
+  caller's working directory, because the judging harness may launch
+  the script from anywhere; a cwd-relative open would then read the
+  wrong file or fail outright.
+* Validation mirrors the bounty rules before anything is written:
+  non-empty, exactly one line, within the 199-character cap. Failing
+  loudly beats emitting an entry the scorer would reject as malformed.
+* Only trailing CR/LF characters are stripped, never spaces, so the
+  count and emitted bytes match the authored line exactly.
+* The output directory comes from MAKEFUN_OUTPUT_DIR (default
+  /output) and is created if missing, so harness and dry runs agree.
+* The file gets one trailing newline and mode 0644, and the line is
+  printed to stdout too, so artifact and log cannot disagree.
 """
 
 import os
